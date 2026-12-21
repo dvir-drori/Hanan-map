@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מפת חיים לזכר חנן</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700;900&family=Assistant:wght@400;600;700&display=swap" rel="stylesheet">
+<style>__LEAFLETCSS__
+__MCCSS__</style>
+<style>
+:root{--bg:#f6f1e7;--ink:#1b2427;--mute:#5b6568;--deep:#14404d;--acc:#d9652a;--card:#fffdf8;--line:#e6dccb;--fs:14px;--cfs:12px}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.6 Assistant,"Segoe UI",Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Frank Ruhl Libre",Georgia,serif;line-height:1.08;margin:0}
+header{background:var(--deep);color:#f5efe4;padding:10px max(3vw,16px);display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 18px}
+header h1{font-size:clamp(24px,2.6vw,32px);font-weight:900}
+header p{margin:0;color:#c9d8da;font-size:15px}
+.note{background:#f5efe4;color:#6a3d10;border-radius:6px;padding:4px 10px;font-size:14px;font-weight:600;text-decoration:none}
+main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
+#mapbox{position:sticky;top:0;height:100vh;height:100dvh}
+#nomap{position:absolute;z-index:900;inset:auto 16px 16px 16px;background:#fffdf8;color:#1b2427;border-radius:12px;padding:14px 16px;box-shadow:0 6px 24px #0006;font-size:16px;display:none}
+#nomap b{display:block;font-size:18px;margin-bottom:4px}
+#map{width:100%;height:100%;background:#1d2b2f}
+.leaflet-container{font-family:Assistant,"Segoe UI",Arial,sans-serif}
+.pin{position:relative;width:0;height:0}
+.pin b{position:absolute;left:-14px;top:-14px;width:28px;height:28px;border-radius:50%;background:var(--acc);color:#fff;border:2.5px solid #fff;display:grid;place-items:center;font-size:14px;box-shadow:0 0 0 6px #d9652a40,0 2px 6px #0006}
+.pin span{position:absolute;right:20px;top:calc(var(--fs) * -.75);white-space:nowrap;line-height:1.4;direction:rtl;font-weight:700;font-size:var(--fs);color:#fff;text-shadow:0 0 3px #000,0 0 6px #000,0 1px 2px #000}
+.pin.on b{background:var(--deep);border-color:var(--acc);box-shadow:0 0 0 7px #d9652a80,0 2px 6px #0006}
+.pin.hide span{display:none}
+.clu{width:40px;height:40px;border-radius:50%;background:#14404d;color:#fff;border:2.5px solid #fff;display:grid;place-items:center;font:700 16px Assistant,sans-serif;box-shadow:0 0 0 6px #14404d55,0 2px 6px #0006;transform:translate(-20px,-20px)}
+.city{white-space:nowrap;font-weight:600;font-size:var(--cfs);color:#fff;text-shadow:0 0 3px #000,0 0 5px #000;transform:translate(-50%,-50%);pointer-events:none}
+.city i{display:inline-block;width:5px;height:5px;border-radius:50%;background:#fff;margin-inline-start:4px;vertical-align:middle;box-shadow:0 0 2px #000}
+.region{white-space:nowrap;font:italic 500 calc(var(--cfs) + 4px) "Frank Ruhl Libre",serif;color:#fff;opacity:.85;letter-spacing:.05em;text-shadow:0 0 4px #000;transform:translate(-50%,-50%);pointer-events:none}
+.leaflet-div-icon{background:none;border:0}
+.leaflet-control-layers{font-size:15px}
+.leaflet-bar a{width:40px!important;height:40px!important;line-height:40px!important;font-size:22px!important}
+.laybox{display:flex;background:#fff}.laybox button{font:600 15px Assistant,sans-serif;border:0;background:#fff;color:#14404d;padding:0 12px;height:40px;cursor:pointer}.laybox button[aria-pressed=true]{background:#14404d;color:#fff}
+.fitbtn{background:#fff;width:40px;height:40px;display:grid!important;place-items:center;cursor:pointer;border:0}
+.fitbtn svg{width:22px;height:22px}
+#side{padding:24px max(3.5vw,16px) 40px}
+#list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:8px}
+.lh{font-size:22px;margin:28px 0 12px}
+#list button{width:100%;font:inherit;text-align:start;min-height:52px;padding:8px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:flex;gap:12px;align-items:center}
+#list b{flex:none;width:30px;height:30px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font-size:15px}
+#list span{display:flex;flex-wrap:wrap;column-gap:10px;align-items:baseline}
+#list small{color:var(--mute);font-size:15px}
+#list button[aria-current=true]{background:var(--deep);border-color:var(--deep);color:#fff}
+#list button[aria-current=true] small{color:#c9d8da}
+#list button[aria-current=true] b{background:#fff;color:var(--deep)}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+article{background:var(--card);border-radius:16px;padding:clamp(18px,3vw,30px);box-shadow:0 1px 0 var(--line),0 12px 32px #00000012}
+.era{color:var(--acc);font-weight:700;font-size:16px}
+article h2{font-size:clamp(32px,3.6vw,44px);margin:4px 0 4px}
+article h3{font-size:21px;margin:24px 0 8px}
+article p{margin:0 0 12px;max-width:68ch}
+.locnote{font-size:14px;color:var(--mute);background:#ece3d2;border-radius:8px;padding:6px 10px;margin:8px 0 0}
+.empty{color:var(--mute)}
+.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
+figure{margin:0}
+.ph{aspect-ratio:4/3;border-radius:8px;overflow:hidden;background:#e6dcc6;cursor:zoom-in;border:0;padding:0;width:100%}
+.ph img,#gallery img{width:100%;height:100%;object-fit:cover;display:block}
+figcaption{font-size:14px;color:var(--mute);margin-top:4px}
+blockquote{margin:0 0 14px;padding:0 16px;border-inline-start:3px solid var(--acc)}
+blockquote p{margin:0 0 10px;white-space:pre-line;font-family:"Frank Ruhl Libre",Georgia,serif;font-size:19px}
+blockquote cite{font-style:normal;font-size:15px;color:var(--mute)}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:24px}
+.nav button{font:inherit;min-height:44px;padding:6px 16px;border-radius:8px;border:0;background:var(--deep);color:#fff;cursor:pointer}
+.nav button:disabled{opacity:.35;cursor:default}
+.band{padding:clamp(28px,4vw,56px) max(4vw,16px)}
+#mem{background:var(--deep);color:#f5efe4}
+#mem h2,#gal h2{font-size:clamp(32px,4vw,44px)}
+.lede{color:#c9d8da;margin:8px 0 22px;max-width:62ch}
+#memlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:14px;max-width:1300px}
+#memlist details{background:#ffffff10;border-radius:12px;padding:14px 18px}
+#memlist summary{cursor:pointer;min-height:44px;display:flex;flex-direction:column;justify-content:center;list-style:none}
+#memlist summary::-webkit-details-marker{display:none}
+#memlist summary b{font-family:"Frank Ruhl Libre",Georgia,serif;font-size:21px}
+#memlist summary span{color:#c9d8da;font-size:16px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#memlist summary i{font-style:normal;color:#f2a374;font-size:15px;margin-top:4px}
+#memlist details[open] summary span,#memlist details[open] summary i{display:none}
+#memlist details p{margin:10px 0 0;white-space:pre-line}
+#gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:10px;max-width:1300px;margin-top:18px}
+#gallery button{padding:0;border:0;border-radius:10px;overflow:hidden;aspect-ratio:1;cursor:zoom-in;background:#e6dcc6}
+#lb{border:0;padding:0;background:transparent;max-width:100vw;max-height:100vh;width:100vw;height:100vh}
+#lb::backdrop{background:#000d}
+#lb img{position:absolute;inset:0;margin:auto;max-width:92vw;max-height:88vh;border-radius:8px}
+#lb button{position:absolute;width:48px;height:48px;border-radius:50%;border:0;background:#fff;color:#14404d;font:700 24px/1 Assistant,sans-serif;cursor:pointer}
+#lbx{top:16px;left:16px}#lbp{right:16px;top:50%}#lbn{left:16px;top:50%}
+footer{padding:20px max(4vw,16px) 36px;color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
+footer a{color:inherit}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}#mapbox{position:relative;height:65vh;height:65dvh}}
+</style>
+</head>
+<body>
+<header>
+<h1>חנן דרורי, מפת חיים</h1>
+<p>לוחם, חולם, אח ובן. לחצו על נקודה כדי לקרוא את הסיפור והזכרונות.</p>
+</header>
+<main>
+<div id="mapbox"><div id="map" dir="ltr" aria-label="מפת ישראל עם המקומות בחייו של חנן"></div><div id="nomap" role="status"><b>רקע המפה לא נטען כאן</b>זה קורה כשהקובץ נפתח בתצוגה מקדימה, למשל בתוך Claude, שחוסמת תמונות מאתרים חיצוניים. הורידו את הקובץ ופתחו אותו בדפדפן, ב־Chrome או ב־Edge, ואז המפה תופיע.</div></div>
+<section id="side">
+<article id="card" aria-live="polite"></article>
+<h2 class="lh">כל המקומות, לפי סדר הזמן</h2>
+<ul id="list" aria-label="המקומות לפי סדר הזמן"></ul>
+</section>
+</main>
+<section class="band" id="mem">
+<h2>זכרונות על חנן</h2>
+<p class="lede">מילים מהלב של המשפחה והאהובים, במלואן. קטעים מהן מופיעים גם בנקודות על המפה.</p>
+<div id="memlist"></div>
+</section>
+<section class="band" id="gal">
+<h2>תמונות</h2>
+<div id="gallery"></div>
+</section>
+<dialog id="lb"><button id="lbx" aria-label="סגירה">✕</button><img id="lbimg" alt=""><button id="lbp" aria-label="הקודמת">›</button><button id="lbn" aria-label="הבאה">‹</button></dialog>
+<footer>המפה נבנתה לזכרו של חנן דרורי. הזכרונות והתמונות מתוך <a href="https://www.rememberhanandrori.com/">אתר ההנצחה</a>.</footer>
+<script>__LEAFLETJS__</script>
+<script>__MCJS__</script>
+<script>
+{
+const places=__PLACES__;
+const allMem=__MEM__;
+const gallery=__GAL__;
+// ערים ואזורים בעברית: [שם, lat, lon, זום מינימלי]
+const cities=[["ירושלים",31.778,35.216,7],["תל אביב",32.08,34.78,7],["חיפה",32.80,34.99,7],["באר שבע",31.25,34.79,7],["אילת",29.557,34.952,7],
+ ["טבריה",32.79,35.53,8],["צפת",32.965,35.50,9],["נצרת",32.70,35.30,9],["אשדוד",31.80,34.65,8],["אשקלון",31.67,34.57,9],["נתניה",32.33,34.86,8],["מצפה רמון",30.61,34.80,8],["קריית שמונה",33.21,35.57,8],["עכו",32.927,35.08,9],["חברון",31.53,35.10,9],["שכם",32.22,35.26,9],["דימונה",31.07,35.03,9],["ערד",31.26,35.21,9],
+ ["נהריה",33.006,35.094,10],["חדרה",32.44,34.92,10],["עפולה",32.61,35.29,10],["בית שאן",32.50,35.50,10],["אריאל",32.105,35.17,10],["מודיעין",31.90,35.01,10],["בית שמש",31.75,34.99,10],["קריית גת",31.61,34.77,10],["מעלה אדומים",31.775,35.30,10],["גוש עציון",31.655,35.12,10],["קריית ארבע",31.535,35.12,11],["עפרה",31.955,35.26,11],["כוכב יעקב",31.88,35.25,11]];
+const regions=[["הגליל",32.88,35.22,7,9],["רמת הגולן",33.0,35.78,7,10],["הנגב",30.75,34.75,7,9],["מדבר יהודה",31.38,35.28,8,11],["ים המלח",31.5,35.49,7,11],["ים כנרת",32.83,35.59,9,12],["הים התיכון",32.1,34.3,7,10]];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const map=L.map('map',{zoomControl:false,minZoom:7,maxZoom:18,maxBounds:[[28.8,33.2],[34.0,37.2]],maxBoundsViscosity:.8,zoomSnap:1,wheelPxPerZoomLevel:90});
+L.control.zoom({position:'topleft',zoomInTitle:'התקרבות',zoomOutTitle:'התרחקות'}).addTo(map);
+const ATT='צילום לוויין ותבליט: Esri, Maxar, Earthstar Geographics';
+const sat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:18,attribution:ATT});
+const relief=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Shaded_Relief/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:13,maxZoom:18,attribution:ATT});
+sat.addTo(map);
+let tOk=0,tErr=0;const nm=()=>document.getElementById('nomap').style.display=(tErr>3&&!tOk)?'block':'none';
+[sat,relief].forEach(l=>{l.on('tileload',()=>{tOk++;nm()});l.on('tileerror',()=>{tErr++;nm()})});
+setTimeout(()=>{if(!tOk){tErr=99;nm()}},6000);
+const Lay=L.Control.extend({onAdd(){const d=L.DomUtil.create('div','laybox leaflet-bar');d.innerHTML='<button data-l="sat" aria-pressed="true">לוויין</button><button data-l="relief" aria-pressed="false">תבליט</button>';
+ L.DomEvent.disableClickPropagation(d);d.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const on=b.dataset.l==='sat'?sat:relief,off=on===sat?relief:sat;map.removeLayer(off);on.addTo(map);d.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))});return d}});
+new Lay({position:'topleft'}).addTo(map);
+// כפתור "כל המקומות"
+const Fit=L.Control.extend({onAdd(){const b=L.DomUtil.create('button','fitbtn leaflet-bar');b.title='כל המקומות של חנן';b.setAttribute('aria-label',b.title);b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="#14404d" stroke-width="2.2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';L.DomEvent.on(b,'click',e=>{L.DomEvent.stop(e);fitAll()});return b}});
+new Fit({position:'topleft'}).addTo(map);
+const located=places.filter(p=>p.lat!=null);const bounds=L.latLngBounds(located.map(p=>[p.lat,p.lon]));
+const fitAll=()=>map.flyToBounds(bounds.pad(.15),{duration:reduce?0:.8,maxZoom:10});
+
+const cityLayer=L.layerGroup().addTo(map);
+const cityM=cities.map(([n,la,lo,z])=>({z,m:L.marker([la,lo],{icon:L.divIcon({className:'',html:`<div class="city">${esc(n)}<i></i></div>`,iconSize:[0,0]}),interactive:false,keyboard:false})}));
+const regM=regions.map(([n,la,lo,z0,z1])=>({z0,z1,m:L.marker([la,lo],{icon:L.divIcon({className:'',html:`<div class="region">${esc(n)}</div>`,iconSize:[0,0]}),interactive:false,keyboard:false})}));
+let cur=-1;
+const pinIcon=i=>L.divIcon({className:'',html:`<div class="pin${i===cur?' on':''}" id="pin${i}"><b>${i+1}</b><span>${esc(places[i].name)}</span></div>`,iconSize:[0,0]});
+const clus=L.markerClusterGroup({maxClusterRadius:38,disableClusteringAtZoom:13,showCoverageOnHover:false,spiderfyOnMaxZoom:true,
+ iconCreateFunction:c=>L.divIcon({className:'',html:`<div class="clu" title="${c.getChildCount()} מקומות, לחצו להתקרבות">${c.getChildCount()}</div>`,iconSize:[0,0]})}).addTo(map);
+clus.on('animationend',()=>setTimeout(onZoom,0));
+const pinM=places.map((p,i)=>{if(p.lat==null)return null;const m=L.marker([p.lat,p.lon],{icon:pinIcon(i),title:`${i+1}. ${p.name}`,riseOnHover:true,zIndexOffset:1000});clus.addLayer(m);
+ m.on('click',()=>{show(i,true,true);if(innerWidth<=860)setTimeout(()=>document.getElementById('card').scrollIntoView({behavior:reduce?'auto':'smooth'}),400)});return m});
+function onZoom(){const z=map.getZoom(),r=document.documentElement.style;
+ r.setProperty('--fs',Math.round(Math.min(Math.max(12+(z-7)*2,13),26))+'px');
+ r.setProperty('--cfs',Math.round(Math.min(Math.max(11+(z-7)*1.3,11),19))+'px');
+ cityM.forEach(o=>{const show=z>=o.z&&!located.some(p=>map.latLngToContainerPoint([p.lat,p.lon]).distanceTo(map.latLngToContainerPoint(o.m.getLatLng()))<40);show?cityLayer.addLayer(o.m):cityLayer.removeLayer(o.m)});
+ regM.forEach(o=>{const s=z>=o.z0&&z<=o.z1;s?cityLayer.addLayer(o.m):cityLayer.removeLayer(o.m)});
+ // הסתרת שמות נקודות שצמודות לנקודה קודמת
+ const pts=places.map(p=>p.lat==null?L.point(-9999,-9999):map.latLngToContainerPoint([p.lat,p.lon]));
+ const boxes=[];pts.forEach((pt,i)=>{if(document.getElementById('pin'+i))boxes.push({l:pt.x-16,r:pt.x+16,t:pt.y-16,b:pt.y+16})});
+ const ov=(a,b)=>a.l<b.r&&b.l<a.r&&a.t<b.b&&b.t<a.b;
+ pts.forEach((pt,i)=>{const el=document.getElementById('pin'+i);if(!el)return;el.classList.remove('hide');const w=el.querySelector('span').offsetWidth,h=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--fs'))*1.4;
+  const r={l:pt.x-20-w,r:pt.x-18,t:pt.y-h/2,b:pt.y+h/2};
+  if(boxes.some(q=>ov(r,q)&&!(Math.abs(q.l+16-pt.x)<1&&Math.abs(q.t+16-pt.y)<1))){el.classList.add('hide')}else boxes.push(r)})}
+map.on('zoomend',onZoom);
+
+const listEl=document.getElementById('list'),card=document.getElementById('card');
+listEl.innerHTML=places.map((p,i)=>`<li><button data-i="${i}"><b>${i+1}</b><span>${esc(p.name)}<small>${esc(p.era)}</small></span></button></li>`).join('');
+function show(i,push,fly){const p=places[i];if(!p)return;
+ cur=i;pinM.forEach((m,j)=>m&&m.setIcon(pinIcon(j)));setTimeout(onZoom,0);
+ listEl.querySelectorAll('button').forEach(b=>b.setAttribute('aria-current',+b.dataset.i===i));
+ card.innerHTML=`<div class="era">${i+1} · ${esc(p.era)}</div><h2>${esc(p.name)}</h2>${p.note?`<p class="locnote">${esc(p.note)}</p>`:''}
+ <h3>הסיפור</h3>${p.story.map(s=>`<p>${esc(s)}</p>`).join('')}
+ <h3>תמונות</h3>${p.photos.length?`<div class="photos">${p.photos.map(c=>`<figure><button class="ph" data-src="${esc(c.src)}"><img src="${esc(c.src)}" alt="${esc(c.cap||'')}" loading="lazy"></button><figcaption>${esc(c.cap||'')}</figcaption></figure>`).join('')}</div>`:'<p class="empty">עוד אין תמונות מהמקום הזה.</p>'}
+ <h3>זכרונות</h3>${p.memories.length?p.memories.map(m=>`<blockquote>${m.q.split(/\n\n/).map(x=>`<p>${esc(x)}</p>`).join('')}<cite>${esc(m.by)}</cite></blockquote>`).join(''):'<p class="empty">עוד אין זכרונות מהמקום הזה.</p>'}
+ <div class="nav"><button id="prev" ${i===0?'disabled':''}>→ המקום הקודם</button><button id="next" ${i===places.length-1?'disabled':''}>המקום הבא ←</button></div>`;
+ document.getElementById('prev').onclick=()=>show(i-1,true,true);
+ document.getElementById('next').onclick=()=>show(i+1,true,true);
+ if(fly&&p.lat!=null)map.flyTo([p.lat,p.lon],Math.max(map.getZoom(),13),{duration:reduce?0:1});
+ if(push&&location.hash!=='#'+p.id)history.replaceState(null,'','#'+p.id)}
+listEl.addEventListener('click',e=>{const b=e.target.closest('button');if(b){show(+b.dataset.i,true,true);(innerWidth<=860?document.getElementById('mapbox'):card).scrollIntoView({behavior:reduce?'auto':'smooth'})}});
+addEventListener('hashchange',()=>{const i=places.findIndex(p=>'#'+p.id===location.hash);if(i>=0)show(i,false,true)});
+
+document.getElementById('memlist').innerHTML=allMem.map(m=>`<details><summary><b>${esc(m.by)}</b><span>${esc(m.text.split('\n')[0])}</span><i>לקריאה ←</i></summary>${m.text.split(/\n\n/).map(x=>`<p>${esc(x)}</p>`).join('')}</details>`).join('');
+document.getElementById('gallery').innerHTML=gallery.map((g,i)=>`<button data-src="${esc(g)}" aria-label="תמונה ${i+1}"><img src="${esc(g)}" alt="" loading="lazy"></button>`).join('');
+const lb=document.getElementById('lb'),lbimg=document.getElementById('lbimg');let lbList=[],lbI=0;
+const lbShow=()=>{lbimg.src=lbList[lbI]};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-src]');if(!b)return;const list=[...b.closest('#gallery,.photos').querySelectorAll('[data-src]')].map(x=>x.dataset.src);lbList=list;lbI=Math.max(0,list.indexOf(b.dataset.src));lbShow();try{lb.showModal()}catch(_){lb.setAttribute('open','')}});
+document.getElementById('lbx').onclick=()=>lb.close();
+document.getElementById('lbn').onclick=()=>{lbI=(lbI+1)%lbList.length;lbShow()};
+document.getElementById('lbp').onclick=()=>{lbI=(lbI-1+lbList.length)%lbList.length;lbShow()};
+lb.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')document.getElementById('lbn').click();if(e.key==='ArrowRight')document.getElementById('lbp').click()});
+lb.addEventListener('click',e=>{if(e.target===lb)lb.close()});
+
+map.fitBounds(bounds.pad(.15),{maxZoom:10});onZoom();
+const hi=places.findIndex(p=>'#'+p.id===location.hash);
+if(hi>=0){show(hi,false,false);if(places[hi].lat!=null)map.setView([places[hi].lat,places[hi].lon],13)}else show(0,false,false);
+}
+</script>
+</body>
+</html>
