@@ -8,6 +8,7 @@ B='https://assets.zyrosite.com/cdn-cgi/image/format=auto,w=1200,fit=crop/A0xjRW5
 url=lambda n:B+g[int(n)]
 for p in d['places']:
     for c in p['photos']:
+        if c['src'].startswith('img/'): continue  # local photo, kept next to index.html
         m=re.search(r'o(\d+)$',c['src'])
         c['src']=B+o[int(m.group(1))] if m else url(re.search(r'g(\d+)',c['src']).group(1))
     p.pop('lab',None)
